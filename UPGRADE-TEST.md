@@ -4,10 +4,10 @@ Der Wechsel wurde **vor dem Merge** auf dem Pi geprüft, über den Branch
 `develop`: damals `beta` (also `main` plus der instaloader-Fix, auf dem der Pi
 läuft) plus dieser Wechsel. `main` und `beta` blieben bis dahin auf 0.5.2.
 
-Seitdem ist `develop` der ständige Entwicklungszweig, und `beta` baut auf ihm
-auf (siehe [CONTRIBUTING.md](CONTRIBUTING.md#branches)). Ein künftiger Wechsel
-kommt über einen Pull Request nach `develop`, wird nach `beta` gemergt und auf
-dem Pi erprobt, ohne dass der Pi den Branch wechseln muss.
+Seitdem gilt `develop` → `beta` → `main` (siehe
+[CONTRIBUTING.md](CONTRIBUTING.md#branches)): Ein künftiger Wechsel kommt über
+einen Pull Request nach `develop` und wird dort auf dem Pi erprobt. Danach geht
+er als Vorabversion nach `beta` und von dort nach `main`.
 
 ## Warum überhaupt umsteigen?
 

@@ -13,7 +13,7 @@ die Pull Requests auf GitHub.
   - Für eine angemeldete Sitzung ist der Code derselbe wie auf `beta` (Commit `3e4d5ac0ec`). Dort gab es zusätzlich eine neue Abfrage für Reels; die hat 4.16.1 nicht. SkyRelay braucht sie nicht, denn der Feed liest den normalen Beitragsstrom, und Reels kommen darin weiter an.
   - Neu in 4.16.1 ist ein Abruf von Beiträgen ohne Anmeldung. Den nutzt SkyRelay nicht.
   - Der Feed warnt jetzt schon unter 4.16.1 statt unter 4.16, dass die Fassung zu alt ist.
-- Damit hat `beta` keinen Workaround mehr. Geprüft wird dieser Wechsel einmalig direkt auf `develop`, weil `beta` bis dahin den laufenden Fix trägt. Danach kommt `beta` ohne Workaround auf den Stand von `develop` und bleibt der Testzweig für den Pi: `develop` → `beta` → `main`.
+- Damit braucht `beta` keinen Workaround mehr. Auf dem Pi über `develop` geprüft (siehe unten), danach `develop` nach `beta` gemergt; Git-Stand und `BETA.md`/`BETA.de.md` sind dort entfernt.
 
 ### Neu
 
@@ -23,7 +23,7 @@ die Pull Requests auf GitHub.
 
 ### Doku
 
-- **Branches** (`CONTRIBUTING.md`): `develop` → `beta` → `main`. `beta` ist der dauerhafte Testzweig, auf dem der Pi läuft, und bleibt auch ohne Workaround bestehen. Ein Workaround ist weiterhin ein Commit auf `beta`.
+- **Branches** (`CONTRIBUTING.md`): `develop` → `beta` → `main`. `develop` ist Entwicklung und interner Test (der Pi läuft dort), `beta` die Vorabversion für die Community, `main` die finale Version. Der Pi wechselt je nach Bedarf und kann mit `git checkout main && ./update.sh` jederzeit zurück auf die stabile Version. Ein Workaround für einen unveröffentlichten Fix steht auf `develop`, geht mit nach `beta` und hält den Weg nach `main` auf, bis der Fix erschienen ist.
 - READMEs: Angeheftete Beiträge zählen bei `posts_to_check` und `SKYRELAY_REPLAY` mit, weil Instagram sie zuerst liefert. Auf dem Pi prüfte `posts_to_check = 5` mit zwei angehefteten Beiträgen nur die drei neuesten.
 
 ### Geprüft (30.11.2026, ohne Instagram-Sitzung)
@@ -48,7 +48,7 @@ die Pull Requests auf GitHub.
 1. Auf dem Pi von `beta` auf `develop` wechseln: `git fetch origin && git checkout develop && ./update.sh`. pip ersetzt den Git-Stand von selbst, weil 4.16.1 eine höhere Nummer trägt.
 2. Prüfen, bevor cron wieder anfragt: Beim Start steht im Protokoll `Using instaloader 4.16.1.` Dann `SKYRELAY_REPLAY=5 SKYRELAY_DRY_RUN=1 venv/bin/python skyrelay-feed.py` (mit `~/.skyrelay.env` geladen) muss die Beiträge finden und herunterladen.
 3. Kommt wieder `feedback_required`: `git checkout beta && ./update.sh`. `tools/pakete_angleichen.py` holt dabei den Git-Stand zurück.
-4. Bei Erfolg `beta` auf den Stand von `develop` bringen und den Pi zurück auf `beta`: `git checkout beta && git pull && ./update.sh`.
+4. Bei Erfolg `develop` nach `beta` mergen; der Pi bleibt auf `develop`. Erledigt am 30.11.
 
 ## 21.11.2026
 
@@ -118,7 +118,7 @@ die Pull Requests auf GitHub.
 Seit dem 02.11.2026 antwortet Instagram eingeloggten Sitzungen auf `graphql/query` mit `feedback_required`, auch mit instaloader 4.16 ([instaloader/instaloader#2792](https://github.com/instaloader/instaloader/issues/2792)). Der Fix in [instaloader/instaloader#2795](https://github.com/instaloader/instaloader/pull/2795) stellt die Abfragen auf `api/graphql` um, ist aber noch nicht veröffentlicht.
 
 - Der Branch `beta` ist `main` plus diesen Fix, fest auf den Commit `3e4d5ac0ec545a771a3a4b0b82cb313f32acb29f`.
-- Umsteigen mit `git checkout beta && ./update.sh`, zurück mit `git checkout main && ./update.sh`. Anleitung in [BETA.de.md](https://github.com/Vijabei/SkyRelay/blob/beta/BETA.de.md) (englisch: [BETA.md](https://github.com/Vijabei/SkyRelay/blob/beta/BETA.md)).
+- Umsteigen mit `git checkout beta && ./update.sh`, zurück mit `git checkout main && ./update.sh`. Anleitung in [BETA.de.md](https://github.com/Vijabei/SkyRelay/blob/ba89e97/BETA.de.md) (englisch: [BETA.md](https://github.com/Vijabei/SkyRelay/blob/ba89e97/BETA.md)).
 - Auf dem Pi geprüft: Mit dem Fix findet der Feed die Beiträge wieder.
 - Sobald instaloader eine neuere Fassung veröffentlicht, meldet der Wächter sie. Dann hebt `main` die Festlegung an, und der Branch wird gelöscht.
 
