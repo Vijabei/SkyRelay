@@ -47,8 +47,8 @@ Ticker, Feed, Wächter und die gemeinsamen Module sind schon englisch. Das hält
 
 ## Phasen
 
-Jede Phase ist ein eigener Pull Request nach `develop`, wird über `beta` auf dem
-Pi erprobt und geht erst danach Richtung `main`. Jede Phase erweitert
+Jede Phase ist ein eigener Pull Request nach `develop`, wird dort auf dem Pi
+erprobt und geht erst danach über `beta` Richtung `main`. Jede Phase erweitert
 `tools/check_language.py`, damit der erreichte Stand gesichert bleibt.
 
 ### Phase 1: Shell-Skripte englisch
