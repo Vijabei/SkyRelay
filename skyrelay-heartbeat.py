@@ -60,7 +60,7 @@ import requests
 
 import skyrelay_i18n
 from skyrelay_config import config_path
-from skyrelay_health import TRANSIENT_KINDS, pid_alive, read_status
+from skyrelay_health import TRANSIENT_KINDS, package_source, pid_alive, read_status
 from skyrelay_i18n import _, _f
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -1077,13 +1077,23 @@ def run_check():
         for _package, _version, text in releases:
             if text:
                 print("\n" + text)
+        packages = []
         if BINDING.get("installed"):
-            line = (f"\nneonize {installed_version('neonize')}: whatsmeow "
+            line = (f"neonize {installed_version('neonize')}: whatsmeow "
                     f"{whatsmeow_date(BINDING['installed'])}")
             if BINDING.get("version"):
                 line += (f"  ·  PyPI: neonize {BINDING['version']}, whatsmeow "
                          f"{whatsmeow_date(BINDING.get('latest'))}")
-            print(line)
+            packages.append(line)
+        # The feed's instaloader, with its origin: a state from git calls
+        # itself like the release it is based on.
+        source = package_source("instaloader")
+        if source:
+            if latest.get("instaloader"):
+                source += f"  ·  PyPI: instaloader {latest['instaloader']}"
+            packages.append(source)
+        if packages:
+            print("\n" + "\n".join(packages))
         # What was looked up on PyPI is kept, so the next look costs nothing.
         saved = read_state()
         for key in ("pypi", "whatsmeow"):
