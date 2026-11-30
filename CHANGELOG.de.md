@@ -5,6 +5,12 @@
 Was sich an SkyRelay geändert hat, das Neueste oben. Die Nummern verweisen auf
 die Pull Requests auf GitHub.
 
+## Unveröffentlicht
+
+### Neu
+
+- **`skyrelay-heartbeat.py --status` nennt auch instaloader**, unter neonize: `instaloader 4.16.1  ·  PyPI: instaloader 4.16.1`. Ist ein Stand aus Git installiert, steht wie im Protokoll des Feeds die Herkunft dabei (`instaloader 4.16 from https://github.com/… @ 3e4d5ac0ec`). Feed und Wächter lesen das jetzt aus derselben Funktion in `skyrelay_health.py`.
+
 ## 30.11.2026
 
 ### Behoben

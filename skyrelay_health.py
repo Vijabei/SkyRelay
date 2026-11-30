@@ -53,6 +53,29 @@ def pid_alive(pid):
     return True
 
 
+def package_source(package):
+    """Which version of a package is installed, and where from: "instaloader
+    4.16.1", or "instaloader 4.16 from <url> @ <commit>" for a state straight
+    from git. Both can call themselves by the same version number, so only
+    pip's record of the origin (direct_url.json) tells them apart. When
+    Instagram turns the feed away, the first question is which code asked.
+    None if the package is not installed."""
+    try:
+        from importlib.metadata import distribution
+        dist = distribution(package)
+    except Exception:
+        return None
+    try:
+        record = json.loads(dist.read_text("direct_url.json") or "{}")
+    except (ValueError, OSError):
+        record = {}
+    vcs = record.get("vcs_info") or {}
+    if vcs:
+        return (f"{package} {dist.version} from {record.get('url')} "
+                f"@ {vcs.get('commit_id', '?')[:10]}")
+    return f"{package} {dist.version}"
+
+
 def bluesky_error_kind(error):
     """Sorts a failed Bluesky login into what the person has to do about it."""
     text = str(error)
