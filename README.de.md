@@ -521,6 +521,20 @@ Nutzt du für Instagram ein **anderes** Bluesky-Konto als für den Ticker, träg
 es unter `[feed] bluesky_handle` ein und gibst die App-Passwörter getrennt an
 (siehe unten).
 
+**Testlauf.** Der Feed kennt dieselben Schalter wie der Ticker.
+`SKYRELAY_DRY_RUN=1` fragt Instagram ab und lädt die Medien, veröffentlicht aber
+nichts. `SKYRELAY_REPLAY=N` verarbeitet die neuesten N Beiträge, auch solche, die
+schon auf Bluesky sind. Zusammen prüfen sie den ganzen Weg, auch wenn gerade
+nichts Neues erschienen ist, etwa nach einem Update von instaloader:
+
+```bash
+SKYRELAY_REPLAY=5 SKYRELAY_DRY_RUN=1 venv/bin/python skyrelay-feed.py
+```
+
+Ohne `SKYRELAY_DRY_RUN=1` werden die N Beiträge wirklich noch einmal
+veröffentlicht. Die Liste der übertragenen Beiträge bekommt dabei nur, was ihr
+fehlt, sodass der nächste cron-Lauf nichts doppelt postet.
+
 **Wenn Instagram das Zweitkonto sperrt.** Meldet Instagram `feedback_required`
 (meist als `400 Bad Request`), `checkpoint_required` oder `challenge_required`,
 liegt das meist am Konto — und jede weitere Anfrage verlängert die Sperre nur.
