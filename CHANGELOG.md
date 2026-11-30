@@ -5,6 +5,34 @@
 What has changed in SkyRelay, newest first. The numbers refer to the pull
 requests on GitHub.
 
+## 30 November 2026
+
+### Fixed
+
+- **The Instagram feed logs in without a workaround.** Since 2 November 2026 Instagram answers logged-in sessions on `graphql/query` with `feedback_required`, instaloader 4.16 included ([instaloader#2792](https://github.com/instaloader/instaloader/issues/2792)). instaloader 4.16.1 of 29 November 2026 contains the fix from [instaloader#2795](https://github.com/instaloader/instaloader/pull/2795): post and profile queries go to `api/graphql`, and the login check is repaired. `requirements.txt` now pins `instaloader==4.16.1`.
+  - For a logged-in session the code is the same as on `beta` (commit `3e4d5ac0ec`). That one also had a new query for reels, which 4.16.1 lacks. SkyRelay does not need it: the feed reads the ordinary stream of posts, and reels still arrive in it.
+  - New in 4.16.1 is fetching posts without logging in. SkyRelay does not use it.
+  - The feed now warns that the version is too old below 4.16.1 rather than below 4.16.
+- That leaves `beta` without a workaround. It is deleted once the Pi has been tested on `develop`.
+
+### Checked (30 November 2026, without an Instagram session)
+
+- The code of 4.16.1 compared with the beta state `3e4d5ac0ec` and with PR #2795: identical when logged in, differences only for reels and without logging in (see above).
+- Everything the feed calls in instaloader exists in 4.16.1 with an unchanged signature.
+- The feed starts with 4.16.1 in a dry run, says `Using instaloader 4.16.1.` and does not warn. With 4.16 from PyPI it warns.
+- Switching as `update.sh` does: from the git state to 4.16.1, and back to the git state with the `requirements.txt` of `beta`.
+- `tools/check_language.py` and `tools/pruefe_aufrufe.py` find nothing.
+
+### Open
+
+- Fetching with the real session on the Pi. From the test environment Instagram redirects to its login page even without logging in, which says nothing about the Pi.
+
+### Notes on updating
+
+1. On the Pi, switch from `beta` to `develop`: `git fetch origin && git checkout develop && ./update.sh`. pip replaces the git state by itself, because 4.16.1 has a higher number.
+2. Check before cron asks again: at start the log reads `Using instaloader 4.16.1.` Then `SKYRELAY_DRY_RUN=1 venv/bin/python skyrelay-feed.py` (with `~/.skyrelay.env` loaded) must find the posts.
+3. If `feedback_required` comes back: `git checkout beta && ./update.sh`. `tools/pakete_angleichen.py` brings the git state back on the way.
+
 ## 21 November 2026
 
 ### Changed

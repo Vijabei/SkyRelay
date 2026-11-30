@@ -698,12 +698,14 @@ Anmeldungen des Bot-Kontos.
   `SKYRELAY_REPLAY=5` holt die letzten fünf ServerIDs, überspringt solche leeren
   und spielt deshalb womöglich weniger als fünf Beiträge durch. (Bis neonize
   0.4.3 brachte so eine Nachricht das Programm zum Absturz.)
-* **`instaloader` ist auf 4.16 festgelegt.** Instagram ändert immer wieder,
+* **`instaloader` ist auf 4.16.1 festgelegt.** Instagram ändert immer wieder,
   wie Profile und Beiträge abgefragt werden, und nur wenige Versionen passen
   jeweils. Seit Anfang Oktober 2026 beantwortet Instagram die Abfrage älterer
   Versionen mit `feedback_required` — bei jedem Konto, auch bei einem frischen
   ([instaloader#2767](https://github.com/instaloader/instaloader/issues/2767)).
-  4.16 stellt dieselbe Abfrage wie die Instagram-Website. Vor einem Wechsel mit
+  Seit dem 02.11.2026 trifft das auch 4.16, sobald die Sitzung angemeldet ist
+  ([instaloader#2792](https://github.com/instaloader/instaloader/issues/2792)).
+  4.16.1 stellt die Abfragen wie die Instagram-Website. Vor einem Wechsel mit
   `SKYRELAY_DRY_RUN=1` prüfen, ob die neue Version die Beiträge noch findet.
 * **Umfragen** werden übersprungen: Bluesky kennt dieses Format nicht.
 * **Animierte Sticker** verlieren ihre Bewegung — übertragen wird das erste

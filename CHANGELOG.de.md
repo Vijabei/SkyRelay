@@ -5,6 +5,34 @@
 Was sich an SkyRelay geändert hat, das Neueste oben. Die Nummern verweisen auf
 die Pull Requests auf GitHub.
 
+## 30.11.2026
+
+### Behoben
+
+- **Instagram-Feed mit Anmeldung ohne Workaround.** Seit dem 02.11.2026 antwortet Instagram angemeldeten Sitzungen auf `graphql/query` mit `feedback_required`, auch mit instaloader 4.16 ([instaloader#2792](https://github.com/instaloader/instaloader/issues/2792)). instaloader 4.16.1 vom 29.11.2026 enthält den Fix aus [instaloader#2795](https://github.com/instaloader/instaloader/pull/2795): Beitrags- und Profilabfragen gehen an `api/graphql`, die Login-Prüfung ist repariert. `requirements.txt` legt jetzt `instaloader==4.16.1` fest.
+  - Für eine angemeldete Sitzung ist der Code derselbe wie auf `beta` (Commit `3e4d5ac0ec`). Dort gab es zusätzlich eine neue Abfrage für Reels; die hat 4.16.1 nicht. SkyRelay braucht sie nicht, denn der Feed liest den normalen Beitragsstrom, und Reels kommen darin weiter an.
+  - Neu in 4.16.1 ist ein Abruf von Beiträgen ohne Anmeldung. Den nutzt SkyRelay nicht.
+  - Der Feed warnt jetzt schon unter 4.16.1 statt unter 4.16, dass die Fassung zu alt ist.
+- Damit hat `beta` keinen Workaround mehr. Er wird gelöscht, sobald der Pi auf `develop` geprüft ist.
+
+### Geprüft (30.11.2026, ohne Instagram-Sitzung)
+
+- Der Code von 4.16.1 gegen den Beta-Stand `3e4d5ac0ec` und gegen den PR #2795 verglichen: angemeldet identisch, Unterschiede nur bei Reels und ohne Anmeldung (siehe oben).
+- Alles, was der Feed bei instaloader aufruft, gibt es in 4.16.1 mit unveränderter Signatur.
+- Der Feed startet mit 4.16.1 im Trockenlauf, nennt `Using instaloader 4.16.1.` und warnt nicht. Mit 4.16 von PyPI warnt er.
+- Umstieg wie mit `update.sh`: vom Git-Stand auf 4.16.1 und mit der `requirements.txt` von `beta` zurück zum Git-Stand.
+- `tools/check_language.py` und `tools/pruefe_aufrufe.py` ohne Befund.
+
+### Offen
+
+- Der Abruf mit der echten Sitzung auf dem Pi. Von der Testumgebung aus leitet Instagram schon ohne Anmeldung auf die Anmeldeseite um, das sagt über den Pi nichts.
+
+### Hinweise zum Update
+
+1. Auf dem Pi von `beta` auf `develop` wechseln: `git fetch origin && git checkout develop && ./update.sh`. pip ersetzt den Git-Stand von selbst, weil 4.16.1 eine höhere Nummer trägt.
+2. Prüfen, bevor cron wieder anfragt: Beim Start steht im Protokoll `Using instaloader 4.16.1.` Dann `SKYRELAY_DRY_RUN=1 venv/bin/python skyrelay-feed.py` (mit `~/.skyrelay.env` geladen) muss die Beiträge finden.
+3. Kommt wieder `feedback_required`: `git checkout beta && ./update.sh`. `tools/pakete_angleichen.py` holt dabei den Git-Stand zurück.
+
 ## 21.11.2026
 
 ### Geändert

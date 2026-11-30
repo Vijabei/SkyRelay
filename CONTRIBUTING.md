@@ -123,7 +123,7 @@ venv/bin/python tools/check_language.py
 |---|---|
 | `main` | der veröffentlichte Stand. Wer SkyRelay einsetzt, bleibt hier. Hierher kommt nur, was sich auf `develop` bewährt hat. |
 | `develop` | die Entwicklung. **Pull Requests gehen nach `develop`**, nicht nach `main`. |
-| `beta` | der Workaround-Zweig: `develop` plus Workarounds für Abhängigkeiten, deren Fix noch nicht veröffentlicht ist. Auf diesem Stand läuft der Pi. Derzeit ist es einer: instaloader aus [instaloader#2795](https://github.com/instaloader/instaloader/pull/2795), ohne den der Feed nicht anmelden kann (siehe `BETA.md` auf `beta`). |
+| `beta` | der Workaround-Zweig: `develop` plus Workarounds für Abhängigkeiten, deren Fix noch nicht veröffentlicht ist. Auf diesem Stand läuft der Pi. Derzeit ist keiner mehr offen: Der instaloader-Fix aus [instaloader#2795](https://github.com/instaloader/instaloader/pull/2795) ist mit 4.16.1 veröffentlicht. `beta` bleibt, bis der Pi auf `develop` geprüft ist, und wird dann gelöscht. |
 
 Der Weg einer Änderung:
 
