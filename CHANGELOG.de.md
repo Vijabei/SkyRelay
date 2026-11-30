@@ -13,7 +13,7 @@ die Pull Requests auf GitHub.
   - Für eine angemeldete Sitzung ist der Code derselbe wie auf `beta` (Commit `3e4d5ac0ec`). Dort gab es zusätzlich eine neue Abfrage für Reels; die hat 4.16.1 nicht. SkyRelay braucht sie nicht, denn der Feed liest den normalen Beitragsstrom, und Reels kommen darin weiter an.
   - Neu in 4.16.1 ist ein Abruf von Beiträgen ohne Anmeldung. Den nutzt SkyRelay nicht.
   - Der Feed warnt jetzt schon unter 4.16.1 statt unter 4.16, dass die Fassung zu alt ist.
-- Damit hat `beta` keinen Workaround mehr. Er wird gelöscht, sobald der Pi auf `develop` geprüft ist.
+- Damit hat `beta` keinen Workaround mehr. Geprüft wird dieser Wechsel einmalig direkt auf `develop`, weil `beta` bis dahin den laufenden Fix trägt. Danach kommt `beta` ohne Workaround auf den Stand von `develop` und bleibt der Testzweig für den Pi: `develop` → `beta` → `main`.
 
 ### Geprüft (30.11.2026, ohne Instagram-Sitzung)
 
@@ -32,6 +32,7 @@ die Pull Requests auf GitHub.
 1. Auf dem Pi von `beta` auf `develop` wechseln: `git fetch origin && git checkout develop && ./update.sh`. pip ersetzt den Git-Stand von selbst, weil 4.16.1 eine höhere Nummer trägt.
 2. Prüfen, bevor cron wieder anfragt: Beim Start steht im Protokoll `Using instaloader 4.16.1.` Dann `SKYRELAY_DRY_RUN=1 venv/bin/python skyrelay-feed.py` (mit `~/.skyrelay.env` geladen) muss die Beiträge finden.
 3. Kommt wieder `feedback_required`: `git checkout beta && ./update.sh`. `tools/pakete_angleichen.py` holt dabei den Git-Stand zurück.
+4. Bei Erfolg `beta` auf den Stand von `develop` bringen und den Pi zurück auf `beta`: `git checkout beta && git pull && ./update.sh`.
 
 ## 21.11.2026
 

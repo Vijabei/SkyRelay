@@ -13,7 +13,7 @@ requests on GitHub.
   - For a logged-in session the code is the same as on `beta` (commit `3e4d5ac0ec`). That one also had a new query for reels, which 4.16.1 lacks. SkyRelay does not need it: the feed reads the ordinary stream of posts, and reels still arrive in it.
   - New in 4.16.1 is fetching posts without logging in. SkyRelay does not use it.
   - The feed now warns that the version is too old below 4.16.1 rather than below 4.16.
-- That leaves `beta` without a workaround. It is deleted once the Pi has been tested on `develop`.
+- That leaves `beta` without a workaround. This switch is tested once directly on `develop`, because `beta` carries the running fix until then. Afterwards `beta` is brought to the state of `develop` without the workaround and stays the Pi's test branch: `develop` → `beta` → `main`.
 
 ### Checked (30 November 2026, without an Instagram session)
 
@@ -32,6 +32,7 @@ requests on GitHub.
 1. On the Pi, switch from `beta` to `develop`: `git fetch origin && git checkout develop && ./update.sh`. pip replaces the git state by itself, because 4.16.1 has a higher number.
 2. Check before cron asks again: at start the log reads `Using instaloader 4.16.1.` Then `SKYRELAY_DRY_RUN=1 venv/bin/python skyrelay-feed.py` (with `~/.skyrelay.env` loaded) must find the posts.
 3. If `feedback_required` comes back: `git checkout beta && ./update.sh`. `tools/pakete_angleichen.py` brings the git state back on the way.
+4. On success, bring `beta` to the state of `develop` and the Pi back to `beta`: `git checkout beta && git pull && ./update.sh`.
 
 ## 21 November 2026
 
