@@ -525,6 +525,25 @@ If you use a **different** Bluesky account for Instagram than for the ticker,
 enter it under `[feed] bluesky_handle` and give the app passwords separately
 (see above).
 
+**Test run.** The feed knows the same switches as the ticker.
+`SKYRELAY_DRY_RUN=1` queries Instagram and downloads the media but publishes
+nothing. `SKYRELAY_REPLAY=N` processes the latest N posts, including those
+already on Bluesky. Together they check the whole way, even when nothing new
+has appeared, after an update of instaloader for instance:
+
+```bash
+SKYRELAY_REPLAY=5 SKYRELAY_DRY_RUN=1 venv/bin/python skyrelay-feed.py
+```
+
+Without `SKYRELAY_DRY_RUN=1` the N posts really are published again. The list
+of posts carried over only gains what it lacks, so the next cron run posts
+nothing twice.
+
+**Pinned posts count.** Instagram returns them before all others, even when
+they are months old. For `[feed] posts_to_check` as for `SKYRELAY_REPLAY` they
+come off the number: with three pinned posts, `posts_to_check = 5` checks only
+the two newest. That is why the default is 10.
+
 **When Instagram blocks the secondary account.** If Instagram answers with
 `feedback_required` (usually as `400 Bad Request`), `checkpoint_required` or
 `challenge_required`, the account is usually the problem — and every further
@@ -698,12 +717,14 @@ six hours. That way it does not use up the bot account's logins.
   under a server ID of its own. `SKYRELAY_REPLAY=5` fetches the last five server
   IDs, skips such empty ones and so may play through fewer than five posts.
   (Up to neonize 0.4.3 such a message crashed the program.)
-* **`instaloader` is pinned to 4.16.** Instagram keeps changing how profiles and
+* **`instaloader` is pinned to 4.16.1.** Instagram keeps changing how profiles and
   posts are queried, and only a few versions fit at any one time. Since early
   October 2026 Instagram answers the query of older versions with
   `feedback_required` — for every account, a fresh one included
   ([instaloader#2767](https://github.com/instaloader/instaloader/issues/2767)).
-  4.16 sends the same query as the Instagram website. Before switching, check
+  Since 2 November 2026 that has hit 4.16 as well, once the session is logged in
+  ([instaloader#2792](https://github.com/instaloader/instaloader/issues/2792)).
+  4.16.1 sends its queries the way the Instagram website does. Before switching, check
   with `SKYRELAY_DRY_RUN=1` that the new version still finds the posts.
 * **Polls** are skipped: Bluesky has no such format.
 * **Animated stickers** lose their movement — the first frame is carried over,

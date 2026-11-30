@@ -98,14 +98,57 @@ und die Oberfläche bleibt an dieser Stelle deutsch.
 * Kommentare erklären das **Warum**, nicht das Was — besonders bei den
   Eigenheiten von WhatsApp und Bluesky, von denen es reichlich gibt.
 * Gemeinsam genutzte Funktionen gehören nach `skyrelay_common.py`.
-* Vor einem Pull Request bitte prüfen, dass beide Programme starten:
+* Vor einem Pull Request bitte prüfen, dass beide Programme starten, dass
+  jeder Aufruf zu seiner Funktion passt und dass nichts Deutsches an der
+  Übersetzung vorbeiläuft:
 
 ```bash
 venv/bin/python -m py_compile skyrelay-matchday.py skyrelay-feed.py skyrelay_common.py
+venv/bin/python tools/pruefe_aufrufe.py .
+venv/bin/python tools/check_language.py
 ```
+
+* `tools/check_language.py` meldet deutschen Text in Code, Kommentaren und
+  Protokoll, Bedientexte des Assistenten ohne `_()`, und `_()`, das schon beim
+  Import läuft (dort gehört `N_()` hin). Absichtlich Deutsches – Vorgaben für
+  Beiträge und Bio, Kommentare für die `skyrelay.conf` – bekommt am Zeilenende
+  `# lang: de`.
 
 * Änderungen am Ticker möglichst mit `SKYRELAY_DRY_RUN=1` testen, dann wird
   nichts veröffentlicht.
+
+## Branches
+
+| Branch | Wofür |
+|---|---|
+| `develop` | Entwicklung und interner Test. **Pull Requests gehen nach `develop`**, nicht nach `beta` oder `main`. |
+| `beta` | die Vorabversion für die Community: Wer Neues vor dem Release ausprobieren will, nimmt diesen Branch. |
+| `main` | die finale Version. Wer SkyRelay einfach einsetzen will, bleibt hier. |
+
+Der Weg einer Änderung: `develop` → `beta` → `main`.
+
+1. Eigener Branch, Pull Request nach `develop`. Dort wird intern erprobt, auf
+   dem Pi mit `git checkout develop && ./update.sh`.
+2. Hat sich der Stand bewährt, `develop` nach `beta` mergen. Derselbe Code wird
+   dort nicht noch einmal intern geprüft; `beta` ist für die Rückmeldungen der
+   Community da.
+3. Ist auf `beta` nichts aufgefallen, `beta` per Pull Request nach `main`.
+
+Nach einem Release werden `develop` und `beta` auf den Stand von `main`
+vorgespult, sodass alle drei wieder gleich sind.
+
+Der Pi wechselt je nach Bedarf zwischen den Branches. `git checkout main &&
+./update.sh` bringt ihn jederzeit auf die stabile Version zurück,
+`tools/pakete_angleichen.py` stellt dabei auch die Pakete auf deren Stand.
+
+**Workarounds.** Braucht SkyRelay den unveröffentlichten Fix einer Abhängigkeit,
+wie im November 2026 den aus
+[instaloader#2795](https://github.com/instaloader/instaloader/pull/2795), wird er
+auf `develop` erprobt, in `requirements.txt` fest auf einen Commit gesetzt. Ob
+er auf `beta` veröffentlicht wird, hängt von der Schwere ab: Steht wie damals der
+Instagram-Feed ganz still, ja. Nach `main` kommt nur, was veröffentlicht ist.
+Erscheint der Fix offiziell, beginnt der Weg von vorn: `develop` hebt die
+Festlegung an, dann `beta`, so lange, bis es fertig ist, dann `main`.
 
 ## Lizenz und Rechte an Beiträgen
 

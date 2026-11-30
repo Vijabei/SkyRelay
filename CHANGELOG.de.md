@@ -5,6 +5,51 @@
 Was sich an SkyRelay geändert hat, das Neueste oben. Die Nummern verweisen auf
 die Pull Requests auf GitHub.
 
+## 30.11.2026
+
+### Behoben
+
+- **Instagram-Feed mit Anmeldung ohne Workaround.** Seit dem 02.11.2026 antwortet Instagram angemeldeten Sitzungen auf `graphql/query` mit `feedback_required`, auch mit instaloader 4.16 ([instaloader#2792](https://github.com/instaloader/instaloader/issues/2792)). instaloader 4.16.1 vom 29.11.2026 enthält den Fix aus [instaloader#2795](https://github.com/instaloader/instaloader/pull/2795): Beitrags- und Profilabfragen gehen an `api/graphql`, die Login-Prüfung ist repariert. `requirements.txt` legt jetzt `instaloader==4.16.1` fest.
+  - Für eine angemeldete Sitzung ist der Code derselbe wie auf `beta` (Commit `3e4d5ac0ec`). Dort gab es zusätzlich eine neue Abfrage für Reels; die hat 4.16.1 nicht. SkyRelay braucht sie nicht, denn der Feed liest den normalen Beitragsstrom, und Reels kommen darin weiter an.
+  - Neu in 4.16.1 ist ein Abruf von Beiträgen ohne Anmeldung. Den nutzt SkyRelay nicht.
+  - Der Feed warnt jetzt schon unter 4.16.1 statt unter 4.16, dass die Fassung zu alt ist.
+- Damit braucht `beta` keinen Workaround mehr. Auf dem Pi über `develop` geprüft (siehe unten), danach `develop` nach `beta` gemergt; Git-Stand und `BETA.md`/`BETA.de.md` sind dort entfernt.
+
+### Neu
+
+- **`SKYRELAY_REPLAY=N` jetzt auch im Feed**, wie beim Ticker: Er verarbeitet die neuesten N Beiträge, auch solche, die schon auf Bluesky sind. Mit `SKYRELAY_DRY_RUN=1` prüft das den ganzen Weg von Instagram, ohne etwas zu veröffentlichen, auch wenn gerade nichts Neues erschienen ist: `SKYRELAY_REPLAY=5 SKYRELAY_DRY_RUN=1 venv/bin/python skyrelay-feed.py`. Ohne Trockenlauf werden die Beiträge wirklich noch einmal veröffentlicht; die Liste der übertragenen Beiträge bekommt dabei nur, was ihr fehlt. Im Protokoll heißt es dann `[REPLAY] Processing: …` und am Ende `REPLAY finished: N post(s) processed.`
+  - Mit einem nachgebauten Instagram und Bluesky geprüft: Trockenlauf ohne Veröffentlichung und ohne Änderung der Liste; Echtlauf veröffentlicht erneut, trägt nur Fehlendes nach, und der folgende normale Lauf postet nichts doppelt; ein ungültiger Wert bricht mit Hinweis ab.
+  - Ein gemeinsames Testwerkzeug für Ticker und Feed (gezielt nach Video oder Karussell suchen, wie `skyrelay-testlauf.py` für den Kanal) braucht einen Umbau des Feeds in Funktionen und kommt später als eigenes Vorhaben.
+
+### Doku
+
+- **Branches** (`CONTRIBUTING.md`): `develop` → `beta` → `main`. `develop` ist Entwicklung und interner Test (der Pi läuft dort), `beta` die Vorabversion für die Community, `main` die finale Version. Der Pi wechselt je nach Bedarf und kann mit `git checkout main && ./update.sh` jederzeit zurück auf die stabile Version. Ein Workaround für einen unveröffentlichten Fix wird auf `develop` erprobt; ob er auf `beta` kommt, hängt von der Schwere ab, nach `main` kommt er nicht. Nach einem Release werden `develop` und `beta` auf `main` vorgespult.
+- READMEs: Angeheftete Beiträge zählen bei `posts_to_check` und `SKYRELAY_REPLAY` mit, weil Instagram sie zuerst liefert. Auf dem Pi prüfte `posts_to_check = 5` mit zwei angehefteten Beiträgen nur die drei neuesten.
+
+### Geprüft (30.11.2026, ohne Instagram-Sitzung)
+
+- Der Code von 4.16.1 gegen den Beta-Stand `3e4d5ac0ec` und gegen den PR #2795 verglichen: angemeldet identisch, Unterschiede nur bei Reels und ohne Anmeldung (siehe oben).
+- Alles, was der Feed bei instaloader aufruft, gibt es in 4.16.1 mit unveränderter Signatur.
+- Der Feed startet mit 4.16.1 im Trockenlauf, nennt `Using instaloader 4.16.1.` und warnt nicht. Mit 4.16 von PyPI warnt er.
+- Umstieg wie mit `update.sh`: vom Git-Stand auf 4.16.1 und mit der `requirements.txt` von `beta` zurück zum Git-Stand.
+- `tools/check_language.py` und `tools/pruefe_aufrufe.py` ohne Befund.
+
+### Geprüft auf dem Pi (30.11.2026, über `develop`)
+
+- `Using instaloader 4.16.1.`, Sitzung geladen, Profil abgerufen, kein `feedback_required`.
+- `SKYRELAY_REPLAY=5 SKYRELAY_DRY_RUN=1`: ein Einzelbild und vier Karussells mit 4, 10, 11 und 4 Bildern heruntergeladen, mit Bildtext, aufgeteilt in bis zu 4 Beiträge.
+
+### Offen
+
+- Ein Video oder Reel; unter den fünf Beiträgen war keins. Der nächste echte Beitrag zeigt es, oder `SKYRELAY_REPLAY=12 SKYRELAY_DRY_RUN=1`.
+
+### Hinweise zum Update
+
+1. Auf dem Pi von `beta` auf `develop` wechseln: `git fetch origin && git checkout develop && ./update.sh`. pip ersetzt den Git-Stand von selbst, weil 4.16.1 eine höhere Nummer trägt.
+2. Prüfen, bevor cron wieder anfragt: Beim Start steht im Protokoll `Using instaloader 4.16.1.` Dann `SKYRELAY_REPLAY=5 SKYRELAY_DRY_RUN=1 venv/bin/python skyrelay-feed.py` (mit `~/.skyrelay.env` geladen) muss die Beiträge finden und herunterladen.
+3. Kommt wieder `feedback_required`: `git checkout beta && ./update.sh`. `tools/pakete_angleichen.py` holt dabei den Git-Stand zurück.
+4. Bei Erfolg `develop` nach `beta` mergen; der Pi bleibt auf `develop`. Erledigt am 30.11.
+
 ## 21.11.2026
 
 ### Geändert
@@ -15,6 +60,14 @@ die Pull Requests auf GitHub.
   - Das Datenbankschema der Sitzung geht von v15 auf v16. Vor dem Wechsel `skyrelay_session.sqlite3` sichern. Laut whatsmeow kann 0.5.2 das neue Schema weiter lesen.
 - **Wiederholen und Nachholen überspringen leere Nachrichten sofort.** Ein bearbeiteter oder gelöschter Kanalbeitrag hinterlässt eine unsichtbare Nachricht ohne Inhalt. Seit neonize 0.5.2 liefert ein Verlaufsabruf sie als leeren Eintrag, statt abzustürzen (neonize#210/#211). Der Ticker überspringt ihn jetzt, bevor er sich bei Bluesky anmeldet; `SKYRELAY_REPLAY=N` kann deshalb weniger als `N` Beiträge durchspielen.
 - **`skyrelay-testlauf.py`** sucht standardmäßig ab der neuesten Nachricht; `--before` braucht es nicht mehr.
+- **Das Protokoll des Tickers ist jetzt durchgehend englisch**, wie das von Feed und Wächter. Rund 45 Zeilen waren noch deutsch, etwa `Würde posten`, `Video geladen`, `Kanal-Nachricht mit ServerID` oder `Fehler beim Reposten`. Wer im Protokoll nach den alten Texten sucht, findet jetzt `Would post`, `Video downloaded`, `Channel message with server ID` und `Reposting failed`. Beiträge und Bio-Statuszeile bleiben, wie sie konfiguriert sind.
+- **Die Roh-Vorschau im Protokoll nur noch für Unbekanntes.** Ein Bild, Video, Sticker oder eine Sprachnachricht ohne Bildtext schrieb die ganze Nachricht als Bytes ins Protokoll, mit Prüfsummen und `mediaKey`. Jetzt kommt die Vorschau nur noch, wenn eine Nachricht weder Text noch eine bekannte Medienart hat, etwa bei einer Umfrage.
+- **Einrichtungsassistent auf Englisch ohne deutsche Reste.** Mit `language = en` blieben gut 20 Texte deutsch, weil sie nicht durch die Übersetzung liefen: Überschriften wie „Zusammenfassung“ und „Ohne Spielplan“, Fragen wie „Statuszeile verwenden?“, Meldungen wie `✗ Abruf fehlgeschlagen` und `✓ Geschrieben`, die Abschlussübersicht, die Beispiel-Handles und `[J/n]` (jetzt `[Y/n]`).
+- **Die vorgeschlagenen Ligen erscheinen in der eingestellten Sprache.** Die Liste wurde schon beim Import übersetzt, bevor die Sprache feststand, und blieb dadurch immer deutsch, obwohl die Übersetzungen im Katalog standen.
+
+### Neu
+
+- **`tools/check_language.py`** findet, was an der Übersetzung vorbeiläuft: deutschen Text in Code, Kommentaren und Protokoll (A), Bedientexte des Assistenten ohne `_()` (B) und `_()`, das schon beim Import läuft (C). Rückgabewert 0, solange nichts gefunden wird. Absichtlich Deutsches wird mit `# lang: de` markiert. Im Ticker vor [#44](https://github.com/Vijabei/SkyRelay/pull/44) meldet es 43 Stellen, im Assistenten vor diesen Änderungen 79. Das Werkzeug ist englisch, wie künftig alle Skripte.
 
 ### Entfernt
 
@@ -25,6 +78,8 @@ die Pull Requests auf GitHub.
 
 - READMEs und CheatSheets: keine Warnung mehr vor dem Absturz beim Wiederholen und Nachholen, Festlegung jetzt 0.12.4, und nach einem missglückten Wechsel zuerst die gesicherte Sitzungsdatei zurückspielen.
 - `UPGRADE-TEST.md` ist jetzt die Prüfliste für diesen Wechsel. Das Ergebnis vom 08.08. bleibt darin erhalten.
+- **Branches** (`CONTRIBUTING.md`): `develop` ist der Entwicklungszweig, Pull Requests gehen dorthin. `beta` ist der Workaround-Zweig: `develop` plus Workarounds für Abhängigkeiten, deren Fix noch nicht veröffentlicht ist, derzeit instaloader. Darauf läuft der Pi; was sich bewährt hat, geht von `develop` nach `main`. Ein neuer Workaround ist ein weiterer Commit auf `beta`, kein neuer Branch.
+- Kommentare und Docstrings im Assistenten sind englisch.
 
 ### Hinweise zum Update
 
@@ -63,7 +118,7 @@ die Pull Requests auf GitHub.
 Seit dem 02.11.2026 antwortet Instagram eingeloggten Sitzungen auf `graphql/query` mit `feedback_required`, auch mit instaloader 4.16 ([instaloader/instaloader#2792](https://github.com/instaloader/instaloader/issues/2792)). Der Fix in [instaloader/instaloader#2795](https://github.com/instaloader/instaloader/pull/2795) stellt die Abfragen auf `api/graphql` um, ist aber noch nicht veröffentlicht.
 
 - Der Branch `beta` ist `main` plus diesen Fix, fest auf den Commit `3e4d5ac0ec545a771a3a4b0b82cb313f32acb29f`.
-- Umsteigen mit `git checkout beta && ./update.sh`, zurück mit `git checkout main && ./update.sh`. Anleitung in [BETA.de.md](https://github.com/Vijabei/SkyRelay/blob/beta/BETA.de.md) (englisch: [BETA.md](https://github.com/Vijabei/SkyRelay/blob/beta/BETA.md)).
+- Umsteigen mit `git checkout beta && ./update.sh`, zurück mit `git checkout main && ./update.sh`. Anleitung in [BETA.de.md](https://github.com/Vijabei/SkyRelay/blob/ba89e97/BETA.de.md) (englisch: [BETA.md](https://github.com/Vijabei/SkyRelay/blob/ba89e97/BETA.md)).
 - Auf dem Pi geprüft: Mit dem Fix findet der Feed die Beiträge wieder.
 - Sobald instaloader eine neuere Fassung veröffentlicht, meldet der Wächter sie. Dann hebt `main` die Festlegung an, und der Branch wird gelöscht.
 

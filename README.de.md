@@ -521,6 +521,25 @@ Nutzt du für Instagram ein **anderes** Bluesky-Konto als für den Ticker, träg
 es unter `[feed] bluesky_handle` ein und gibst die App-Passwörter getrennt an
 (siehe unten).
 
+**Testlauf.** Der Feed kennt dieselben Schalter wie der Ticker.
+`SKYRELAY_DRY_RUN=1` fragt Instagram ab und lädt die Medien, veröffentlicht aber
+nichts. `SKYRELAY_REPLAY=N` verarbeitet die neuesten N Beiträge, auch solche, die
+schon auf Bluesky sind. Zusammen prüfen sie den ganzen Weg, auch wenn gerade
+nichts Neues erschienen ist, etwa nach einem Update von instaloader:
+
+```bash
+SKYRELAY_REPLAY=5 SKYRELAY_DRY_RUN=1 venv/bin/python skyrelay-feed.py
+```
+
+Ohne `SKYRELAY_DRY_RUN=1` werden die N Beiträge wirklich noch einmal
+veröffentlicht. Die Liste der übertragenen Beiträge bekommt dabei nur, was ihr
+fehlt, sodass der nächste cron-Lauf nichts doppelt postet.
+
+**Angeheftete Beiträge zählen mit.** Instagram liefert sie vor allen anderen,
+auch wenn sie Monate alt sind. Bei `[feed] posts_to_check` wie bei
+`SKYRELAY_REPLAY` gehen sie also von der Zahl ab: Mit drei angehefteten Beiträgen
+prüft `posts_to_check = 5` nur die zwei neuesten. Deshalb ist die Vorgabe 10.
+
 **Wenn Instagram das Zweitkonto sperrt.** Meldet Instagram `feedback_required`
 (meist als `400 Bad Request`), `checkpoint_required` oder `challenge_required`,
 liegt das meist am Konto — und jede weitere Anfrage verlängert die Sperre nur.
@@ -698,12 +717,14 @@ Anmeldungen des Bot-Kontos.
   `SKYRELAY_REPLAY=5` holt die letzten fünf ServerIDs, überspringt solche leeren
   und spielt deshalb womöglich weniger als fünf Beiträge durch. (Bis neonize
   0.4.3 brachte so eine Nachricht das Programm zum Absturz.)
-* **`instaloader` ist auf 4.16 festgelegt.** Instagram ändert immer wieder,
+* **`instaloader` ist auf 4.16.1 festgelegt.** Instagram ändert immer wieder,
   wie Profile und Beiträge abgefragt werden, und nur wenige Versionen passen
   jeweils. Seit Anfang Oktober 2026 beantwortet Instagram die Abfrage älterer
   Versionen mit `feedback_required` — bei jedem Konto, auch bei einem frischen
   ([instaloader#2767](https://github.com/instaloader/instaloader/issues/2767)).
-  4.16 stellt dieselbe Abfrage wie die Instagram-Website. Vor einem Wechsel mit
+  Seit dem 02.11.2026 trifft das auch 4.16, sobald die Sitzung angemeldet ist
+  ([instaloader#2792](https://github.com/instaloader/instaloader/issues/2792)).
+  4.16.1 stellt die Abfragen wie die Instagram-Website. Vor einem Wechsel mit
   `SKYRELAY_DRY_RUN=1` prüfen, ob die neue Version die Beiträge noch findet.
 * **Umfragen** werden übersprungen: Bluesky kennt dieses Format nicht.
 * **Animierte Sticker** verlieren ihre Bewegung — übertragen wird das erste

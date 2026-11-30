@@ -5,6 +5,51 @@
 What has changed in SkyRelay, newest first. The numbers refer to the pull
 requests on GitHub.
 
+## 30 November 2026
+
+### Fixed
+
+- **The Instagram feed logs in without a workaround.** Since 2 November 2026 Instagram answers logged-in sessions on `graphql/query` with `feedback_required`, instaloader 4.16 included ([instaloader#2792](https://github.com/instaloader/instaloader/issues/2792)). instaloader 4.16.1 of 29 November 2026 contains the fix from [instaloader#2795](https://github.com/instaloader/instaloader/pull/2795): post and profile queries go to `api/graphql`, and the login check is repaired. `requirements.txt` now pins `instaloader==4.16.1`.
+  - For a logged-in session the code is the same as on `beta` (commit `3e4d5ac0ec`). That one also had a new query for reels, which 4.16.1 lacks. SkyRelay does not need it: the feed reads the ordinary stream of posts, and reels still arrive in it.
+  - New in 4.16.1 is fetching posts without logging in. SkyRelay does not use it.
+  - The feed now warns that the version is too old below 4.16.1 rather than below 4.16.
+- So `beta` needs no workaround any more. Tested on the Pi via `develop` (see below), then `develop` merged into `beta`; the git pin and `BETA.md`/`BETA.de.md` are gone from there.
+
+### New
+
+- **`SKYRELAY_REPLAY=N` in the feed too**, as in the ticker: it processes the latest N posts, including those already on Bluesky. Together with `SKYRELAY_DRY_RUN=1` that checks the whole way from Instagram without publishing anything, even when nothing new has appeared: `SKYRELAY_REPLAY=5 SKYRELAY_DRY_RUN=1 venv/bin/python skyrelay-feed.py`. Without a dry run the posts really are published again; the list of posts carried over only gains what it lacks. The log then reads `[REPLAY] Processing: …` and at the end `REPLAY finished: N post(s) processed.`
+  - Checked against a fake Instagram and Bluesky: a dry run publishes nothing and leaves the list alone; a real run publishes again, adds only what is missing, and the following normal run posts nothing twice; an invalid value stops with a hint.
+  - One test tool for ticker and feed (searching for a video or a carousel on purpose, as `skyrelay-testlauf.py` does for the channel) needs the feed taken apart into functions and comes later as a project of its own.
+
+### Docs
+
+- **Branches** (`CONTRIBUTING.md`): `develop` → `beta` → `main`. `develop` is development and internal testing (the Pi runs it), `beta` the pre-release for the community, `main` the final version. The Pi switches as needed and can always go back to the stable version with `git checkout main && ./update.sh`. A workaround for an unreleased fix is tried on `develop`; whether it goes to `beta` depends on how severe the problem is, and it never goes to `main`. After a release, `develop` and `beta` are fast-forwarded to `main`.
+- READMEs: pinned posts count towards `posts_to_check` and `SKYRELAY_REPLAY`, because Instagram returns them first. On the Pi, `posts_to_check = 5` with two pinned posts checked only the three newest.
+
+### Checked (30 November 2026, without an Instagram session)
+
+- The code of 4.16.1 compared with the beta state `3e4d5ac0ec` and with PR #2795: identical when logged in, differences only for reels and without logging in (see above).
+- Everything the feed calls in instaloader exists in 4.16.1 with an unchanged signature.
+- The feed starts with 4.16.1 in a dry run, says `Using instaloader 4.16.1.` and does not warn. With 4.16 from PyPI it warns.
+- Switching as `update.sh` does: from the git state to 4.16.1, and back to the git state with the `requirements.txt` of `beta`.
+- `tools/check_language.py` and `tools/pruefe_aufrufe.py` find nothing.
+
+### Checked on the Pi (30 November 2026, via `develop`)
+
+- `Using instaloader 4.16.1.`, session loaded, profile fetched, no `feedback_required`.
+- `SKYRELAY_REPLAY=5 SKYRELAY_DRY_RUN=1`: a single image and four carousels of 4, 10, 11 and 4 images downloaded, with caption, split into up to 4 posts.
+
+### Open
+
+- A video or reel; none was among the five posts. The next real post shows it, or `SKYRELAY_REPLAY=12 SKYRELAY_DRY_RUN=1`.
+
+### Notes on updating
+
+1. On the Pi, switch from `beta` to `develop`: `git fetch origin && git checkout develop && ./update.sh`. pip replaces the git state by itself, because 4.16.1 has a higher number.
+2. Check before cron asks again: at start the log reads `Using instaloader 4.16.1.` Then `SKYRELAY_REPLAY=5 SKYRELAY_DRY_RUN=1 venv/bin/python skyrelay-feed.py` (with `~/.skyrelay.env` loaded) must find and download the posts.
+3. If `feedback_required` comes back: `git checkout beta && ./update.sh`. `tools/pakete_angleichen.py` brings the git state back on the way.
+4. On success, merge `develop` into `beta`; the Pi stays on `develop`. Done on 30 November.
+
 ## 21 November 2026
 
 ### Changed
@@ -15,6 +60,14 @@ requests on GitHub.
   - The session's database schema goes from v15 to v16. Back up `skyrelay_session.sqlite3` before switching. According to whatsmeow, 0.5.2 can still read the new schema.
 - **Replay and catch-up skip empty messages straight away.** An edited or deleted channel post leaves an invisible message without content behind. Since neonize 0.5.2 a history fetch returns it as an empty entry instead of crashing (neonize#210/#211). The ticker now skips it before logging in to Bluesky, so `SKYRELAY_REPLAY=N` can play through fewer than `N` posts.
 - **`skyrelay-testlauf.py`** searches from the newest message by default; `--before` is no longer needed.
+- **The ticker's log is English throughout now**, like those of the feed and the heartbeat. About 45 lines were still German, such as `Würde posten`, `Video geladen`, `Kanal-Nachricht mit ServerID` or `Fehler beim Reposten`. Searching the log for them now finds `Would post`, `Video downloaded`, `Channel message with server ID` and `Reposting failed`. Posts and the bio's status line stay as configured.
+- **The raw preview in the log only for the unknown.** An image, video, sticker or voice message without a caption wrote the whole message into the log as bytes, checksums and `mediaKey` included. Now the preview comes only when a message has neither text nor a known kind of medium, a poll for instance.
+- **The setup assistant in English without German leftovers.** With `language = en`, a good 20 texts stayed German because they bypassed the translation: headings such as "Zusammenfassung" and "Ohne Spielplan", questions such as "Statuszeile verwenden?", messages such as `✗ Abruf fehlgeschlagen` and `✓ Geschrieben`, the closing overview, the example handles and `[J/n]` (now `[Y/n]`).
+- **The suggested leagues appear in the configured language.** The list was translated at import, before the language was set, and so always stayed German although the catalogue had the translations.
+
+### New
+
+- **`tools/check_language.py`** finds what bypasses the translation: German text in code, comments and logs (A), interface text of the assistant without `_()` (B), and `_()` that runs at import (C). Exit code 0 as long as nothing is found. Intentional German is marked with `# lang: de`. It reports 43 spots in the ticker as it was before [#44](https://github.com/Vijabei/SkyRelay/pull/44), and 79 in the assistant as it was before these changes. The tool is English, as all scripts are to be.
 
 ### Removed
 
@@ -25,6 +78,8 @@ requests on GitHub.
 
 - READMEs and cheat sheets: no more warning about the crash in replay and catch-up, the pin is now 0.12.4, and after a failed switch restore the backed-up session file first.
 - `UPGRADE-TEST.md` is now the checklist for this switch. The result of 8 August is kept in it.
+- **Branches** (`CONTRIBUTING.md`): `develop` is the development branch, and pull requests go there. `beta` is the workaround branch: `develop` plus workarounds for dependencies whose fix is not released yet, instaloader at the moment. The Pi runs it; what has proved itself goes from `develop` to `main`. A new workaround is one more commit on `beta`, not a new branch.
+- Comments and docstrings in the setup assistant are English.
 
 ### Notes on updating
 
@@ -63,7 +118,7 @@ requests on GitHub.
 Since 2 November 2026 Instagram answers logged-in sessions on `graphql/query` with `feedback_required`, with instaloader 4.16 too ([instaloader/instaloader#2792](https://github.com/instaloader/instaloader/issues/2792)). The fix in [instaloader/instaloader#2795](https://github.com/instaloader/instaloader/pull/2795) moves the queries to `api/graphql` but is not released yet.
 
 - The `beta` branch is `main` plus this fix, pinned to commit `3e4d5ac0ec545a771a3a4b0b82cb313f32acb29f`.
-- Switch with `git checkout beta && ./update.sh`, go back with `git checkout main && ./update.sh`. Instructions in [BETA.md](https://github.com/Vijabei/SkyRelay/blob/beta/BETA.md) (German: [BETA.de.md](https://github.com/Vijabei/SkyRelay/blob/beta/BETA.de.md)).
+- Switch with `git checkout beta && ./update.sh`, go back with `git checkout main && ./update.sh`. Instructions in [BETA.md](https://github.com/Vijabei/SkyRelay/blob/ba89e97/BETA.md) (German: [BETA.de.md](https://github.com/Vijabei/SkyRelay/blob/ba89e97/BETA.de.md)).
 - Checked on the Pi: with the fix the feed finds the posts again.
 - As soon as instaloader publishes a newer version, the heartbeat reports it. `main` then raises its pin, and the branch is deleted.
 
