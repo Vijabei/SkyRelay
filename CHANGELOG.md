@@ -23,7 +23,7 @@ requests on GitHub.
 
 ### Docs
 
-- **Branches** (`CONTRIBUTING.md`): `develop` → `beta` → `main`. `develop` is development and internal testing (the Pi runs it), `beta` the pre-release for the community, `main` the final version. The Pi switches as needed and can always go back to the stable version with `git checkout main && ./update.sh`. A workaround for an unreleased fix sits on `develop`, goes along to `beta` and holds up the way to `main` until the fix is out.
+- **Branches** (`CONTRIBUTING.md`): `develop` → `beta` → `main`. `develop` is development and internal testing (the Pi runs it), `beta` the pre-release for the community, `main` the final version. The Pi switches as needed and can always go back to the stable version with `git checkout main && ./update.sh`. A workaround for an unreleased fix is tried on `develop`; whether it goes to `beta` depends on how severe the problem is, and it never goes to `main`. After a release, `develop` and `beta` are fast-forwarded to `main`.
 - READMEs: pinned posts count towards `posts_to_check` and `SKYRELAY_REPLAY`, because Instagram returns them first. On the Pi, `posts_to_check = 5` with two pinned posts checked only the three newest.
 
 ### Checked (30 November 2026, without an Instagram session)

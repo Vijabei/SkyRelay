@@ -134,19 +134,21 @@ Der Weg einer Änderung: `develop` → `beta` → `main`.
    Community da.
 3. Ist auf `beta` nichts aufgefallen, `beta` per Pull Request nach `main`.
 
-Zurückgemergt wird nie: `main` nicht nach `beta`, `beta` nicht nach `develop`.
+Nach einem Release werden `develop` und `beta` auf den Stand von `main`
+vorgespult, sodass alle drei wieder gleich sind.
 
 Der Pi wechselt je nach Bedarf zwischen den Branches. `git checkout main &&
 ./update.sh` bringt ihn jederzeit auf die stabile Version zurück,
 `tools/pakete_angleichen.py` stellt dabei auch die Pakete auf deren Stand.
 
 **Workarounds.** Braucht SkyRelay den unveröffentlichten Fix einer Abhängigkeit,
-wie vom 08. bis 30.11.2026 den aus
+wie im November 2026 den aus
 [instaloader#2795](https://github.com/instaloader/instaloader/pull/2795), wird er
-in `requirements.txt` auf `develop` fest auf einen Commit gesetzt und geht mit
-nach `beta`. Nach `main` kommt nur, was veröffentlicht ist: Solange ein
-Workaround drinsteckt, geht `beta` nicht nach `main`. Ist der Fix erschienen,
-hebt `develop` die Festlegung an, und der Weg nach `main` ist wieder frei.
+auf `develop` erprobt, in `requirements.txt` fest auf einen Commit gesetzt. Ob
+er auf `beta` veröffentlicht wird, hängt von der Schwere ab: Steht wie damals der
+Instagram-Feed ganz still, ja. Nach `main` kommt nur, was veröffentlicht ist.
+Erscheint der Fix offiziell, beginnt der Weg von vorn: `develop` hebt die
+Festlegung an, dann `beta`, so lange, bis es fertig ist, dann `main`.
 
 ## Lizenz und Rechte an Beiträgen
 

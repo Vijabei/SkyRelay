@@ -23,7 +23,7 @@ die Pull Requests auf GitHub.
 
 ### Doku
 
-- **Branches** (`CONTRIBUTING.md`): `develop` → `beta` → `main`. `develop` ist Entwicklung und interner Test (der Pi läuft dort), `beta` die Vorabversion für die Community, `main` die finale Version. Der Pi wechselt je nach Bedarf und kann mit `git checkout main && ./update.sh` jederzeit zurück auf die stabile Version. Ein Workaround für einen unveröffentlichten Fix steht auf `develop`, geht mit nach `beta` und hält den Weg nach `main` auf, bis der Fix erschienen ist.
+- **Branches** (`CONTRIBUTING.md`): `develop` → `beta` → `main`. `develop` ist Entwicklung und interner Test (der Pi läuft dort), `beta` die Vorabversion für die Community, `main` die finale Version. Der Pi wechselt je nach Bedarf und kann mit `git checkout main && ./update.sh` jederzeit zurück auf die stabile Version. Ein Workaround für einen unveröffentlichten Fix wird auf `develop` erprobt; ob er auf `beta` kommt, hängt von der Schwere ab, nach `main` kommt er nicht. Nach einem Release werden `develop` und `beta` auf `main` vorgespult.
 - READMEs: Angeheftete Beiträge zählen bei `posts_to_check` und `SKYRELAY_REPLAY` mit, weil Instagram sie zuerst liefert. Auf dem Pi prüfte `posts_to_check = 5` mit zwei angehefteten Beiträgen nur die drei neuesten.
 
 ### Geprüft (30.11.2026, ohne Instagram-Sitzung)
