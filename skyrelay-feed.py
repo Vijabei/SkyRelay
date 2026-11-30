@@ -31,7 +31,6 @@ import os
 import re
 import sys
 import glob
-import json
 import shutil
 
 # Answers about the configuration, before anything else gets going: both calls
@@ -56,7 +55,7 @@ import time
 import requests
 import traceback
 
-from skyrelay_health import Health, bluesky_error_kind
+from skyrelay_health import Health, bluesky_error_kind, package_source
 from skyrelay_common import (
     log,
     load_config,
@@ -97,7 +96,7 @@ from skyrelay_common import (
 #   4.16.1    works (pinned in requirements.txt); sends the post and profile
 #             queries to api/graphql, as the website does (instaloader#2795)
 # The fix from instaloader#2795 installed straight from git also calls itself
-# 4.16 and works; the feed names its source at start, see _instaloader_source().
+# 4.16 and works; the feed names its source at start, see package_source().
 _instaloader_version = tuple(int(p) for p in instaloader.__version__.split(".")[:3]
                              if p.isdigit())
 if _instaloader_version < (4, 16, 1):
@@ -359,26 +358,7 @@ L = instaloader.Instaloader(
     compress_json=False
 )
 
-def _instaloader_source():
-    """Which instaloader this is - a release, or a state straight from git.
-
-    Both call themselves by the same version number, so only pip's record of
-    where it came from tells them apart. Worth a line in the log: when
-    Instagram turns the feed away, the first question is which code asked."""
-    try:
-        from importlib.metadata import distribution
-        dist = distribution("instaloader")
-        record = json.loads(dist.read_text("direct_url.json") or "{}")
-        vcs = record.get("vcs_info") or {}
-        if vcs:
-            return (f"instaloader {dist.version} from {record.get('url')} "
-                    f"@ {vcs.get('commit_id', '?')[:10]}")
-        return f"instaloader {dist.version}"
-    except Exception:
-        return f"instaloader {getattr(instaloader, '__version__', '?')}"
-
-
-log(f"Using {_instaloader_source()}.")
+log(f"Using {package_source('instaloader') or 'instaloader ' + instaloader.__version__}.")
 log(f"Loading the existing Instagram session for {INSTA_BOT_USER}...")
 try:
     L.load_session_from_file(INSTA_BOT_USER)
