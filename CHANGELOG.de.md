@@ -5,12 +5,6 @@
 Was sich an SkyRelay geändert hat, das Neueste oben. Die Nummern verweisen auf
 die Pull Requests auf GitHub.
 
-## Unveröffentlicht
-
-### Neu
-
-- **`skyrelay-heartbeat.py --status` nennt auch instaloader**, unter neonize: `instaloader 4.16.1  ·  PyPI: instaloader 4.16.1`. Ist ein Stand aus Git installiert, steht wie im Protokoll des Feeds die Herkunft dabei (`instaloader 4.16 from https://github.com/… @ 3e4d5ac0ec`). Feed und Wächter lesen das jetzt aus derselben Funktion in `skyrelay_health.py`.
-
 ## 30.11.2026
 
 ### Behoben
@@ -26,6 +20,7 @@ die Pull Requests auf GitHub.
 - **`SKYRELAY_REPLAY=N` jetzt auch im Feed**, wie beim Ticker: Er verarbeitet die neuesten N Beiträge, auch solche, die schon auf Bluesky sind. Mit `SKYRELAY_DRY_RUN=1` prüft das den ganzen Weg von Instagram, ohne etwas zu veröffentlichen, auch wenn gerade nichts Neues erschienen ist: `SKYRELAY_REPLAY=5 SKYRELAY_DRY_RUN=1 venv/bin/python skyrelay-feed.py`. Ohne Trockenlauf werden die Beiträge wirklich noch einmal veröffentlicht; die Liste der übertragenen Beiträge bekommt dabei nur, was ihr fehlt. Im Protokoll heißt es dann `[REPLAY] Processing: …` und am Ende `REPLAY finished: N post(s) processed.`
   - Mit einem nachgebauten Instagram und Bluesky geprüft: Trockenlauf ohne Veröffentlichung und ohne Änderung der Liste; Echtlauf veröffentlicht erneut, trägt nur Fehlendes nach, und der folgende normale Lauf postet nichts doppelt; ein ungültiger Wert bricht mit Hinweis ab.
   - Ein gemeinsames Testwerkzeug für Ticker und Feed (gezielt nach Video oder Karussell suchen, wie `skyrelay-testlauf.py` für den Kanal) braucht einen Umbau des Feeds in Funktionen und kommt später als eigenes Vorhaben.
+- **`skyrelay-heartbeat.py --status` nennt auch instaloader**, unter neonize: `instaloader 4.16.1  ·  PyPI: instaloader 4.16.1`. Ist ein Stand aus Git installiert, steht wie im Protokoll des Feeds die Herkunft dabei (`instaloader 4.16 from https://github.com/… @ 3e4d5ac0ec`). Feed und Wächter lesen das jetzt aus derselben Funktion in `skyrelay_health.py`.
 
 ### Doku
 
