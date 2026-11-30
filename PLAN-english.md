@@ -78,6 +78,11 @@ Pi erprobt und geht erst danach Richtung `main`. Jede Phase erweitert
   solange sich `requirements.txt` im selben Update nicht ändert – deshalb keine
   Paketänderung in diesem Pull Request.
 - `check_language.py` prüft dann auch `tools/`.
+- Naheliegend im selben Zug, aber als eigener Pull Request: `skyrelay-testrun.py`
+  für beide Quellen, etwa `--source instagram --type video,carousel`. Der Feed
+  kann dafür heute nicht geladen werden, ohne sofort loszulaufen; er muss erst
+  in Funktionen zerlegt werden, wie der Ticker. Bis dahin genügt
+  `SKYRELAY_REPLAY=N SKYRELAY_DRY_RUN=1` (seit dem 30.11.2026 auch im Feed).
 
 ### Phase 3: Bezeichner im Assistenten
 

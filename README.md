@@ -525,6 +525,20 @@ If you use a **different** Bluesky account for Instagram than for the ticker,
 enter it under `[feed] bluesky_handle` and give the app passwords separately
 (see above).
 
+**Test run.** The feed knows the same switches as the ticker.
+`SKYRELAY_DRY_RUN=1` queries Instagram and downloads the media but publishes
+nothing. `SKYRELAY_REPLAY=N` processes the latest N posts, including those
+already on Bluesky. Together they check the whole way, even when nothing new
+has appeared, after an update of instaloader for instance:
+
+```bash
+SKYRELAY_REPLAY=5 SKYRELAY_DRY_RUN=1 venv/bin/python skyrelay-feed.py
+```
+
+Without `SKYRELAY_DRY_RUN=1` the N posts really are published again. The list
+of posts carried over only gains what it lacks, so the next cron run posts
+nothing twice.
+
 **When Instagram blocks the secondary account.** If Instagram answers with
 `feedback_required` (usually as `400 Bad Request`), `checkpoint_required` or
 `challenge_required`, the account is usually the problem — and every further

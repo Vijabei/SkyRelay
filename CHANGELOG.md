@@ -15,6 +15,12 @@ requests on GitHub.
   - The feed now warns that the version is too old below 4.16.1 rather than below 4.16.
 - That leaves `beta` without a workaround. This switch is tested once directly on `develop`, because `beta` carries the running fix until then. Afterwards `beta` is brought to the state of `develop` without the workaround and stays the Pi's test branch: `develop` → `beta` → `main`.
 
+### New
+
+- **`SKYRELAY_REPLAY=N` in the feed too**, as in the ticker: it processes the latest N posts, including those already on Bluesky. Together with `SKYRELAY_DRY_RUN=1` that checks the whole way from Instagram without publishing anything, even when nothing new has appeared: `SKYRELAY_REPLAY=5 SKYRELAY_DRY_RUN=1 venv/bin/python skyrelay-feed.py`. Without a dry run the posts really are published again; the list of posts carried over only gains what it lacks. The log then reads `[REPLAY] Processing: …` and at the end `REPLAY finished: N post(s) processed.`
+  - Checked against a fake Instagram and Bluesky: a dry run publishes nothing and leaves the list alone; a real run publishes again, adds only what is missing, and the following normal run posts nothing twice; an invalid value stops with a hint.
+  - One test tool for ticker and feed (searching for a video or a carousel on purpose, as `skyrelay-testlauf.py` does for the channel) needs the feed taken apart into functions and comes later as a project of its own.
+
 ### Checked (30 November 2026, without an Instagram session)
 
 - The code of 4.16.1 compared with the beta state `3e4d5ac0ec` and with PR #2795: identical when logged in, differences only for reels and without logging in (see above).
@@ -30,7 +36,7 @@ requests on GitHub.
 ### Notes on updating
 
 1. On the Pi, switch from `beta` to `develop`: `git fetch origin && git checkout develop && ./update.sh`. pip replaces the git state by itself, because 4.16.1 has a higher number.
-2. Check before cron asks again: at start the log reads `Using instaloader 4.16.1.` Then `SKYRELAY_DRY_RUN=1 venv/bin/python skyrelay-feed.py` (with `~/.skyrelay.env` loaded) must find the posts.
+2. Check before cron asks again: at start the log reads `Using instaloader 4.16.1.` Then `SKYRELAY_REPLAY=5 SKYRELAY_DRY_RUN=1 venv/bin/python skyrelay-feed.py` (with `~/.skyrelay.env` loaded) must find and download the posts.
 3. If `feedback_required` comes back: `git checkout beta && ./update.sh`. `tools/pakete_angleichen.py` brings the git state back on the way.
 4. On success, bring `beta` to the state of `develop` and the Pi back to `beta`: `git checkout beta && git pull && ./update.sh`.
 

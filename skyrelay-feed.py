@@ -18,6 +18,13 @@ The Instagram session is created once, outside this program:
 
 Example for cron (every 15 minutes):
     */15 * * * * BLUESKY_APP_PASSWORD="xxxx-xxxx-xxxx-xxxx" /path/to/SkyRelay/venv/bin/python3 /path/to/SkyRelay/skyrelay-feed.py >/dev/null 2>&1
+
+Test run, the same switches as the ticker's:
+    SKYRELAY_DRY_RUN=1   query Instagram and download media, publish nothing
+    SKYRELAY_REPLAY=N    process the latest N posts, those already on Bluesky
+                         included. Without SKYRELAY_DRY_RUN=1 they are really
+                         published again.
+    SKYRELAY_REPLAY=5 SKYRELAY_DRY_RUN=1 venv/bin/python skyrelay-feed.py
 """
 
 import os
@@ -202,6 +209,21 @@ DRY_RUN = os.environ.get("SKYRELAY_DRY_RUN") == "1"
 if DRY_RUN:
     log("SKYRELAY_DRY_RUN=1 is set - NOTHING will be published on Bluesky.")
 
+# SKYRELAY_REPLAY=N -> process the latest N posts once, those already carried
+# over included, as the ticker's SKYRELAY_REPLAY does with channel posts. With
+# SKYRELAY_DRY_RUN=1 a test of the whole way from Instagram, without it a real
+# repost. The list of posts carried over only gains what it lacks, so cron does
+# not post anything twice afterwards.
+try:
+    REPLAY_COUNT = max(0, int(os.environ.get("SKYRELAY_REPLAY", "0") or 0))
+except ValueError:
+    log(f"Error: SKYRELAY_REPLAY must be a number, not "
+        f"'{os.environ.get('SKYRELAY_REPLAY')}'.")
+    sys.exit(1)
+if REPLAY_COUNT:
+    log(f"SKYRELAY_REPLAY={REPLAY_COUNT} is set - processing the latest "
+        f"{REPLAY_COUNT} post(s), those already on Bluesky included.")
+
 if not BLUESKY_APP_PASSWORD and not DRY_RUN:
     log(f"Error: no app password set for the feed account @{BLUESKY_HANDLE}.")
     log('If the feed uses an account of ITS OWN (different from the ticker):')
@@ -373,7 +395,7 @@ try:
     posts_iterator = profile.get_posts()
 
     latest_posts = []
-    for _ in range(POSTS_TO_CHECK):
+    for _ in range(REPLAY_COUNT or POSTS_TO_CHECK):
         try:
             latest_posts.append(next(posts_iterator))
         except StopIteration:
@@ -502,11 +524,11 @@ if not DRY_RUN and os.path.isdir(VIDEO_RETRY_DIR) and any(
     ensure_login()
 
 for post in latest_posts:
-    if post.shortcode in posted_shortcodes:
+    if post.shortcode in posted_shortcodes and not REPLAY_COUNT:
         continue
 
     new_posts_count += 1
-    log(f"\n[NEW POST] Processing: {post.shortcode}")
+    log(f"\n[{'REPLAY' if REPLAY_COUNT else 'NEW POST'}] Processing: {post.shortcode}")
 
     try:
         # 5. Download the media, work out video and sidecar shapes
@@ -793,9 +815,11 @@ for post in latest_posts:
 
                 # Record the shortcode right after the main post - if a reply
                 # fails, the whole post would otherwise be duplicated next run.
-                with open(STATE_FILE, "a", encoding="utf-8") as f:
-                    f.write(post.shortcode + "\n")
-                posted_shortcodes.add(post.shortcode)
+                # A replay may publish a post the list already holds.
+                if post.shortcode not in posted_shortcodes:
+                    with open(STATE_FILE, "a", encoding="utf-8") as f:
+                        f.write(post.shortcode + "\n")
+                    posted_shortcodes.add(post.shortcode)
             else:
                 log(f"Sending thread post {i + 1}/{total_posts}...")
                 reply_ref = models.AppBskyFeedPost.ReplyRef(parent=parent_ref,
@@ -850,7 +874,9 @@ for post in latest_posts:
     time.sleep(PAUSE_BETWEEN_POSTS_SECONDS)
 
 # 12. Summary
-if new_posts_count == 0:
+if REPLAY_COUNT:
+    log(f"REPLAY finished: {new_posts_count} post(s) processed.")
+elif new_posts_count == 0:
     log(f"No new posts - the latest {len(latest_posts)} are already on Bluesky.")
 else:
     log(f"Run finished: {new_posts_count} new post(s) processed.")
