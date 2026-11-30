@@ -698,12 +698,14 @@ six hours. That way it does not use up the bot account's logins.
   under a server ID of its own. `SKYRELAY_REPLAY=5` fetches the last five server
   IDs, skips such empty ones and so may play through fewer than five posts.
   (Up to neonize 0.4.3 such a message crashed the program.)
-* **`instaloader` is pinned to 4.16.** Instagram keeps changing how profiles and
+* **`instaloader` is pinned to 4.16.1.** Instagram keeps changing how profiles and
   posts are queried, and only a few versions fit at any one time. Since early
   October 2026 Instagram answers the query of older versions with
   `feedback_required` — for every account, a fresh one included
   ([instaloader#2767](https://github.com/instaloader/instaloader/issues/2767)).
-  4.16 sends the same query as the Instagram website. Before switching, check
+  Since 2 November 2026 that has hit 4.16 as well, once the session is logged in
+  ([instaloader#2792](https://github.com/instaloader/instaloader/issues/2792)).
+  4.16.1 sends its queries the way the Instagram website does. Before switching, check
   with `SKYRELAY_DRY_RUN=1` that the new version still finds the posts.
 * **Polls** are skipped: Bluesky has no such format.
 * **Animated stickers** lose their movement — the first frame is carried over,

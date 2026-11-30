@@ -83,15 +83,20 @@ from skyrelay_common import (
 #   < 4.16    Instagram has answered their query for a profile's posts with
 #             400 "feedback_required" since October 2026 - for every account,
 #             a fresh one included (instaloader#2767)
-#   4.16      works (pinned in requirements.txt); sends the website's query and,
-#             logged in, no longer touches the throttled "web_profile_info"
-#             (instaloader#2726)
+#   4.16      sends the website's query and, logged in, no longer touches the
+#             throttled "web_profile_info" (instaloader#2726) - but since
+#             2 November 2026 logged-in sessions get 400 "feedback_required"
+#             on graphql/query as well (instaloader#2792)
+#   4.16.1    works (pinned in requirements.txt); sends the post and profile
+#             queries to api/graphql, as the website does (instaloader#2795)
+# The fix from instaloader#2795 installed straight from git also calls itself
+# 4.16 and works; the feed names its source at start, see _instaloader_source().
 _instaloader_version = tuple(int(p) for p in instaloader.__version__.split(".")[:3]
                              if p.isdigit())
-if _instaloader_version < (4, 16):
+if _instaloader_version < (4, 16, 1):
     log(f"⚠️ instaloader {instaloader.__version__} is too old: Instagram answers "
         f"its query for posts with 'feedback_required'.")
-    log("   Recommended: ./update.sh, or pip install 'instaloader==4.16'")
+    log("   Recommended: ./update.sh, or pip install 'instaloader==4.16.1'")
 
 # ============================== CONFIGURATION ================================
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))

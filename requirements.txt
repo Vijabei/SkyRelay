@@ -68,13 +68,16 @@ textual>=8.0.0
 Babel>=2.16.0
 
 # --- skyrelay-feed.py (Quelle: Instagram) ---
-# ACHTUNG: instaloader ist bewusst auf 4.16 festgelegt.
+# ACHTUNG: instaloader ist bewusst auf 4.16.1 festgelegt.
 # Seit Anfang Oktober 2026 beantwortet Instagram die Abfrage der Beiträge,
-# die ältere Versionen stellen, mit "400 Bad Request - feedback_required" -
+# die Versionen vor 4.16 stellen, mit "400 Bad Request - feedback_required" -
 # bei jedem Konto, auch bei einem frischen (instaloader#2767). 4.16 stellt
-# dieselbe Abfrage wie die Instagram-Website und funktioniert wieder. Den
-# Endpunkt "web_profile_info", den Instagram seit August mit "429 Too Many
-# Requests" abweist (instaloader#2726), nutzt 4.16 mit Anmeldung nicht mehr.
+# dieselbe Abfrage wie die Instagram-Website. Den Endpunkt "web_profile_info",
+# den Instagram seit August mit "429 Too Many Requests" abweist
+# (instaloader#2726), nutzt es mit Anmeldung nicht mehr.
+# Seit dem 02.11.2026 weist Instagram aber auch die Abfragen von 4.16 ab,
+# sobald eine Sitzung angemeldet ist (instaloader#2792). 4.16.1 schickt sie
+# an api/graphql statt an graphql/query, wie die Website (instaloader#2795).
 # Instagram ändert solche Abfragen immer wieder: Vor einem Upgrade erst mit
 # SKYRELAY_DRY_RUN=1 prüfen, ob die neue Version die Beiträge noch findet.
-instaloader==4.16
+instaloader==4.16.1
