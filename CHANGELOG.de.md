@@ -21,6 +21,11 @@ die Pull Requests auf GitHub.
   - Mit einem nachgebauten Instagram und Bluesky geprüft: Trockenlauf ohne Veröffentlichung und ohne Änderung der Liste; Echtlauf veröffentlicht erneut, trägt nur Fehlendes nach, und der folgende normale Lauf postet nichts doppelt; ein ungültiger Wert bricht mit Hinweis ab.
   - Ein gemeinsames Testwerkzeug für Ticker und Feed (gezielt nach Video oder Karussell suchen, wie `skyrelay-testlauf.py` für den Kanal) braucht einen Umbau des Feeds in Funktionen und kommt später als eigenes Vorhaben.
 
+### Doku
+
+- **Branches** (`CONTRIBUTING.md`): `develop` → `beta` → `main`. `beta` ist der dauerhafte Testzweig, auf dem der Pi läuft, und bleibt auch ohne Workaround bestehen. Ein Workaround ist weiterhin ein Commit auf `beta`.
+- READMEs: Angeheftete Beiträge zählen bei `posts_to_check` und `SKYRELAY_REPLAY` mit, weil Instagram sie zuerst liefert. Auf dem Pi prüfte `posts_to_check = 5` mit zwei angehefteten Beiträgen nur die drei neuesten.
+
 ### Geprüft (30.11.2026, ohne Instagram-Sitzung)
 
 - Der Code von 4.16.1 gegen den Beta-Stand `3e4d5ac0ec` und gegen den PR #2795 verglichen: angemeldet identisch, Unterschiede nur bei Reels und ohne Anmeldung (siehe oben).
@@ -29,9 +34,14 @@ die Pull Requests auf GitHub.
 - Umstieg wie mit `update.sh`: vom Git-Stand auf 4.16.1 und mit der `requirements.txt` von `beta` zurück zum Git-Stand.
 - `tools/check_language.py` und `tools/pruefe_aufrufe.py` ohne Befund.
 
+### Geprüft auf dem Pi (30.11.2026, über `develop`)
+
+- `Using instaloader 4.16.1.`, Sitzung geladen, Profil abgerufen, kein `feedback_required`.
+- `SKYRELAY_REPLAY=5 SKYRELAY_DRY_RUN=1`: ein Einzelbild und vier Karussells mit 4, 10, 11 und 4 Bildern heruntergeladen, mit Bildtext, aufgeteilt in bis zu 4 Beiträge.
+
 ### Offen
 
-- Der Abruf mit der echten Sitzung auf dem Pi. Von der Testumgebung aus leitet Instagram schon ohne Anmeldung auf die Anmeldeseite um, das sagt über den Pi nichts.
+- Ein Video oder Reel; unter den fünf Beiträgen war keins. Der nächste echte Beitrag zeigt es, oder `SKYRELAY_REPLAY=12 SKYRELAY_DRY_RUN=1`.
 
 ### Hinweise zum Update
 

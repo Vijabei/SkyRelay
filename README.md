@@ -539,6 +539,11 @@ Without `SKYRELAY_DRY_RUN=1` the N posts really are published again. The list
 of posts carried over only gains what it lacks, so the next cron run posts
 nothing twice.
 
+**Pinned posts count.** Instagram returns them before all others, even when
+they are months old. For `[feed] posts_to_check` as for `SKYRELAY_REPLAY` they
+come off the number: with three pinned posts, `posts_to_check = 5` checks only
+the two newest. That is why the default is 10.
+
 **When Instagram blocks the secondary account.** If Instagram answers with
 `feedback_required` (usually as `400 Bad Request`), `checkpoint_required` or
 `challenge_required`, the account is usually the problem — and every further

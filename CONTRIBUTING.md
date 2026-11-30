@@ -121,26 +121,33 @@ venv/bin/python tools/check_language.py
 
 | Branch | Wofür |
 |---|---|
-| `main` | der veröffentlichte Stand. Wer SkyRelay einsetzt, bleibt hier. Hierher kommt nur, was sich auf `develop` bewährt hat. |
+| `main` | der veröffentlichte Stand. Wer SkyRelay einsetzt, bleibt hier. Hierher kommt nur, was sich auf `beta` bewährt hat. |
 | `develop` | die Entwicklung. **Pull Requests gehen nach `develop`**, nicht nach `main`. |
-| `beta` | der Workaround-Zweig: `develop` plus Workarounds für Abhängigkeiten, deren Fix noch nicht veröffentlicht ist. Auf diesem Stand läuft der Pi. Derzeit ist keiner mehr offen: Der instaloader-Fix aus [instaloader#2795](https://github.com/instaloader/instaloader/pull/2795) ist mit 4.16.1 veröffentlicht. Der Pi wird dafür einmal auf `develop` geprüft. Danach kommt `beta` ohne Workaround auf den Stand von `develop` und bleibt der Testzweig für den Pi. |
+| `beta` | der Testzweig. Auf ihm läuft der Pi. Er bekommt `develop` per Merge und ist sonst mit `develop` gleich, solange kein Workaround nötig ist (siehe unten). |
 
-Der Weg einer Änderung:
+Der Weg einer Änderung: `develop` → `beta` → `main`.
 
 1. Eigener Branch, Pull Request nach `develop`.
 2. `develop` nach `beta` mergen, auf dem Pi `git pull && ./update.sh` und dort
    erproben.
 3. Hat sich der Stand bewährt, `develop` per Pull Request nach `main`.
 
-`beta` wird nie zurück nach `develop` oder `main` gemergt: Ein Workaround ist
-ein unveröffentlichter Stand und gehört nicht in `main`.
+`beta` wird nie nach `develop` oder `main` gemergt. So kann ein Workaround dort
+liegen, ohne in `main` zu landen.
 
-* **Ein neuer Workaround** ist ein weiterer Commit auf `beta`, kein neuer
-  Branch, und bekommt einen Abschnitt in `BETA.md`.
-* **Hat die Abhängigkeit veröffentlicht,** hebt `develop` die Festlegung in
-  `requirements.txt` an, und der Workaround fliegt aus `beta` wieder heraus.
-* **Ist kein Workaround mehr übrig,** wird `beta` gelöscht, und der Pi läuft
-  direkt auf `develop`.
+**Workarounds.** Braucht der Pi den unveröffentlichten Fix einer Abhängigkeit,
+wie vom 08. bis 30.11.2026 den aus
+[instaloader#2795](https://github.com/instaloader/instaloader/pull/2795), ist er
+ein Commit auf `beta`, kein eigener Branch, und bekommt einen Abschnitt in
+`BETA.md`. Ist der Fix veröffentlicht, hebt `develop` die Festlegung in
+`requirements.txt` an. Beim nächsten Merge nach `beta` fliegt der Workaround
+heraus; war es der letzte, auch `BETA.md`. `beta` bleibt.
+
+Der Pi wechselt den Branch nur in Ausnahmefällen, etwa wenn `beta` einen
+Workaround trägt, der einer Änderung auf `develop` im Weg steht. Dann wird die
+Änderung einmal direkt auf `develop` erprobt (`git checkout develop &&
+./update.sh`) und der Pi danach mit `git checkout beta && git pull &&
+./update.sh` zurückgeholt.
 
 ## Lizenz und Rechte an Beiträgen
 
