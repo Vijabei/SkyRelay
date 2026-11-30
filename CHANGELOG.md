@@ -5,12 +5,6 @@
 What has changed in SkyRelay, newest first. The numbers refer to the pull
 requests on GitHub.
 
-## Unreleased
-
-### New
-
-- **`skyrelay-heartbeat.py --status` names instaloader too**, below neonize: `instaloader 4.16.1  ·  PyPI: instaloader 4.16.1`. If a state from git is installed, its origin is shown as in the feed's log (`instaloader 4.16 from https://github.com/… @ 3e4d5ac0ec`). Feed and heartbeat now read that from the same function in `skyrelay_health.py`.
-
 ## 30 November 2026
 
 ### Fixed
@@ -26,6 +20,7 @@ requests on GitHub.
 - **`SKYRELAY_REPLAY=N` in the feed too**, as in the ticker: it processes the latest N posts, including those already on Bluesky. Together with `SKYRELAY_DRY_RUN=1` that checks the whole way from Instagram without publishing anything, even when nothing new has appeared: `SKYRELAY_REPLAY=5 SKYRELAY_DRY_RUN=1 venv/bin/python skyrelay-feed.py`. Without a dry run the posts really are published again; the list of posts carried over only gains what it lacks. The log then reads `[REPLAY] Processing: …` and at the end `REPLAY finished: N post(s) processed.`
   - Checked against a fake Instagram and Bluesky: a dry run publishes nothing and leaves the list alone; a real run publishes again, adds only what is missing, and the following normal run posts nothing twice; an invalid value stops with a hint.
   - One test tool for ticker and feed (searching for a video or a carousel on purpose, as `skyrelay-testlauf.py` does for the channel) needs the feed taken apart into functions and comes later as a project of its own.
+- **`skyrelay-heartbeat.py --status` names instaloader too**, below neonize: `instaloader 4.16.1  ·  PyPI: instaloader 4.16.1`. If a state from git is installed, its origin is shown as in the feed's log (`instaloader 4.16 from https://github.com/… @ 3e4d5ac0ec`). Feed and heartbeat now read that from the same function in `skyrelay_health.py`.
 
 ### Docs
 
