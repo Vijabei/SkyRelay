@@ -535,6 +535,11 @@ Ohne `SKYRELAY_DRY_RUN=1` werden die N Beiträge wirklich noch einmal
 veröffentlicht. Die Liste der übertragenen Beiträge bekommt dabei nur, was ihr
 fehlt, sodass der nächste cron-Lauf nichts doppelt postet.
 
+**Angeheftete Beiträge zählen mit.** Instagram liefert sie vor allen anderen,
+auch wenn sie Monate alt sind. Bei `[feed] posts_to_check` wie bei
+`SKYRELAY_REPLAY` gehen sie also von der Zahl ab: Mit drei angehefteten Beiträgen
+prüft `posts_to_check = 5` nur die zwei neuesten. Deshalb ist die Vorgabe 10.
+
 **Wenn Instagram das Zweitkonto sperrt.** Meldet Instagram `feedback_required`
 (meist als `400 Bad Request`), `checkpoint_required` oder `challenge_required`,
 liegt das meist am Konto — und jede weitere Anfrage verlängert die Sperre nur.

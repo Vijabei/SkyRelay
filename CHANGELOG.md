@@ -21,6 +21,11 @@ requests on GitHub.
   - Checked against a fake Instagram and Bluesky: a dry run publishes nothing and leaves the list alone; a real run publishes again, adds only what is missing, and the following normal run posts nothing twice; an invalid value stops with a hint.
   - One test tool for ticker and feed (searching for a video or a carousel on purpose, as `skyrelay-testlauf.py` does for the channel) needs the feed taken apart into functions and comes later as a project of its own.
 
+### Docs
+
+- **Branches** (`CONTRIBUTING.md`): `develop` → `beta` → `main`. `beta` is the permanent test branch the Pi runs on, and stays without a workaround too. A workaround is still a commit on `beta`.
+- READMEs: pinned posts count towards `posts_to_check` and `SKYRELAY_REPLAY`, because Instagram returns them first. On the Pi, `posts_to_check = 5` with two pinned posts checked only the three newest.
+
 ### Checked (30 November 2026, without an Instagram session)
 
 - The code of 4.16.1 compared with the beta state `3e4d5ac0ec` and with PR #2795: identical when logged in, differences only for reels and without logging in (see above).
@@ -29,9 +34,14 @@ requests on GitHub.
 - Switching as `update.sh` does: from the git state to 4.16.1, and back to the git state with the `requirements.txt` of `beta`.
 - `tools/check_language.py` and `tools/pruefe_aufrufe.py` find nothing.
 
+### Checked on the Pi (30 November 2026, via `develop`)
+
+- `Using instaloader 4.16.1.`, session loaded, profile fetched, no `feedback_required`.
+- `SKYRELAY_REPLAY=5 SKYRELAY_DRY_RUN=1`: a single image and four carousels of 4, 10, 11 and 4 images downloaded, with caption, split into up to 4 posts.
+
 ### Open
 
-- Fetching with the real session on the Pi. From the test environment Instagram redirects to its login page even without logging in, which says nothing about the Pi.
+- A video or reel; none was among the five posts. The next real post shows it, or `SKYRELAY_REPLAY=12 SKYRELAY_DRY_RUN=1`.
 
 ### Notes on updating
 
